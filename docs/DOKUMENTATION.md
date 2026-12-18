@@ -247,7 +247,7 @@ Lokal in `~/pi-listen/.env` (chmod 600, gitignored). Vorlage: `.env.example`.
 | `PI_LANG` | `de` | `de` oder `auto` (`multi` für Deepgram) |
 | `PI_VOICE_WIDGET` | `true` | Panels an/aus |
 | `PI_ANSWER_HIDE_S` | `20` | Antwort-Panel: Sekunden bis leer/weg |
-| `PI_ALERT_HIDE_S` | `25` | Alert-Banner-Dauer (nur ENV, in `.env` optional) |
+| `PI_ALERT_HIDE_S` | `25` | Alert-Banner-Dauer (in `.env`/`.env.example`) |
 | `PI_VOICE_TOOLS` | `desktop_observe,desktop_act,desktop_driver,bash,read` | Tool-Allowlist der Voice-pi |
 | `PI_GATE_*`, `PI_WAKE_WORD` | s. 3.3 | Intent Gate |
 | `PI_WAKE_OWW*` | `true` / `alexa` / `0.5` / `2` | lokaler Wecker (an, Modell, Threshold, Cooldown) |
@@ -343,7 +343,8 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
 - Gate-Fenster ist rein zeitbasiert (120 s); Pause >120 s → Weckwort nötig.
 - STT-Cloud-Abhängigkeit (Deepgram); kein automatischer lokaler Fallback eingebaut (Vosk-Modell liegt
   ungenutzt herum; whisper.cpp vorhanden, kein Modell).
-- Keine automatisierten Tests/CI im Repo (Stand jetzt); manuelle Smoke-Tests.
+- Automatisierte Tests: WakeGate-Unit-Tests + GitHub-Actions-CI (py_compile, `bash -n`, Swift-Build, pip-audit).
+  End-to-End (Mikro→Deepgram→pi→cua) nur manuell/Smoke-Tests — kein automatisierter E2E-Test.
 - JEV-Patch liegt in node_modules → wird von `pi update` überschrieben (setup-jev.sh erneut ausführen).
 - Keine Multi-Instanz-Orchestrierung; ein Desktop-Controller (cua-driver-Guide: „one controller for a shared desktop").
 

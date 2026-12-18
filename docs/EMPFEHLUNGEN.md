@@ -15,8 +15,10 @@ Stand: 2026-12-18 · Basis: `4c2ece4`
 - **3 Fenster** (Verlauf, Antwort-Panel 20 s, rotes Alert-Banner 25 s).
 - **Fehler-Log** (`logs/errors.log`, `runtime/alert.json`, Notification), Mikro-Auto-Follow + Daten-Watchdog.
 - **Tempo**: cua-Cursor `fitts`, fast_path, badges minimal, `open -a`/`run_steps` in AGENTS.
-- **Schutz**: `main` mit GitHub-Ruleset (deletion, non_fast_forward, pull_request);
-  `.env` gitignored; Doku in `docs/`.
+- **Schutz**: `main` mit GitHub-Ruleset (deletion, non_fast_forward, pull_request mit Thread-Resolution,
+  required_linear_history, required_status_checks `tests`); `.env` gitignored; Doku in `docs/`.
+- **Tests/CI**: `tests/test_wakegate.py` (7 Unit-Tests), GitHub-Actions-CI (`tests`), pip-audit
+  (`--disable-pip --no-deps` auf `requirements.txt`/`requirements-oww.txt`).
 
 **Ehrlicher Status:** Der Happy-Path funktioniert (Wake → Deepgram → pi → Aktion).
 Der Ausfall eben (Mikro-Index-Wechsel + hängender ffmpeg) hat gezeigt: Robustheit ist der Hauptschwachpunkt.
@@ -25,26 +27,23 @@ Der Ausfall eben (Mikro-Index-Wechsel + hängender ffmpeg) hat gezeigt: Robusthe
 
 ## Stufe 2 — Must-have (jetzt als Nächstes)
 
-1. **Automatisierte Tests + CI**
-   - pytest für `WakeGate` (decide/is_open/Weckwort-Varianten/Fenster/Sprach-Check, `wake.ts`-Konsum),
-     `mic_chunks`-Watchdog (Fake-Prozess), Deepgram-Param-Builder (`diarize`-Konflikt), `.env`-Loader.
-   - `bash -n`, `py_compile`, `swiftc`-Build als CI-Job (GitHub Actions **auf der PR-Branch**).
-   - Status-Check im Ruleset als required status check hinzufügen.
+1. **Automatisierte Tests + CI** — *teilweise erledigt*
+   - ✅ WakeGate-Unit-Tests (`tests/test_wakegate.py`, 7 Tests) + CI-Job `tests` (py_compile, `bash -n`,
+     unittest, Swift-Build, pip-audit `--disable-pip --no-deps`) + required status check `tests` im Ruleset.
+   - ⬜ offen: Unit-Tests für `mic_chunks`-Watchdog (Fake-Prozess), Deepgram-Param-Builder
+     (`diarize`-Konflikt), `.env`-Loader; E2E-Smoke als Skript.
 2. **Alert-Banner verifizieren / zeigen lassen bei echten Fehlern**
-   - `pi-alert-panel` wird gestartet — beim nächsten echten Fehler prüfen, ob Banner sichtbar/lesbar ist.
-   - `PI_ALERT_HIDE_S` in `.env.example` aufnehmen (fehlt dort noch).
-3. **Secrets rotieren**, die im Chat/Tool-Output sichtbar wurden (TypeSafe/Cloudflare-Keys).
+   - ⬜ `pi-alert-panel` beim nächsten echten Fehler prüfen (sichtbar/lesbar?).
+   - ✅ `PI_ALERT_HIDE_S` in `.env`/`.env.example` aufgenommen.
+3. **Secrets rotieren**, die im Chat/Tool-Output sichtbar wurden (TypeSafe/Cloudflare-Keys). — ⬜ offen
 4. **Setup/Bootstrap script** (`install.sh`): venvs + pip + openWakeWord-Modelle + brew-Deps + setup-jev +
-   `.env`-Vorlage + cua-config setzen — reproduzierbarer Neuaufbau.
-5. **Abhängigkeiten pinnen**: `requirements.txt` (soniox, websockets) + `.venv-oww` (openwakeword, onnxruntime),
-   Versionen dokumentieren; `pi`/`pi-cua`/`cua-driver`-Versionen prüfen.
-6. **Aufräumen**: ungenutztes Vosk-Modell (91 MB) entfernen oder als Offline-Fallback-Plan dokumentieren;
-   doppelte/veraltete Skripte checken; `widget/build.sh`-echo korrigieren.
-7. **Log-Rotation**: `logs/*.log` wachsen (listen.log/pi-events.jsonl) → Rotation/Compact.
-8. **Mikro-Watchdog-Reporting**: auslösenden Grund ins alert.json (Device/Zeit) — gibt's schon; zusätzlich
-   in UI anzeigen, damit man ohne Log weiß was los ist.
-
----
+   `.env`-Vorlage + cua-config setzen — reproduzierbarer Neuaufbau. — ⬜ offen
+5. **Abhängigkeiten pinnen** — ✅ erledigt (`requirements.txt`, `requirements-oww.txt` aus `pip freeze`,
+   pip-audit in CI). Offen: Versionen `pi`/`pi-cua`/`cua-driver` in Doku festhalten.
+6. **Aufräumen** — teilweise: `stop.sh` sauber, Watchdog; offen: Vosk-Modell (91 MB, ungenutzt) entfernen,
+   `widget/build.sh`-echo korrigieren.
+7. **Log-Rotation**: `logs/*.log` wachsen → Rotation/Compact. — ⬜ offen
+8. **Mikro-Watchdog-Reporting**: ✅ umgesetzt (`log_error` → `errors.log` + `alert.json` → Banner).
 
 ## Stufe 3 — Gut zu haben (Nice-to-have)
 

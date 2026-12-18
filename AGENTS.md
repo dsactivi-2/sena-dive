@@ -86,4 +86,8 @@ Alle Deepgram-Parameter kommen aus `DEEPGRAM_*`-ENV (siehe README-Tabelle). Wich
 - Deutsch in Kommentaren/Logs, Logzeilen `HH:MM:SS …`.
 - Keine Secrets ins Git (`.venv`, `logs`, `listen.pid`, Binaries sind ignoriert).
 - Tests: `--audio-file` (z. B. via macOS `say` + ffmpeg erzeugt) und Live wie in `README.md` beschrieben.
+- Unit-Tests: `python3 -m unittest tests/test_wakegate.py -v`; CI: `.github/workflows/ci.yml` (Job `tests`,
+  py_compile, bash -n, unittest, widget/build.sh, pip-audit `--disable-pip --no-deps` auf requirements*.txt).
+- `main` ist per Ruleset geschützt (PR, linear history, Thread-Resolution, required check `tests`) →
+  Änderungen immer über Branch + PR (squash), nie direkt auf main.
 - Widget-Änderungen: `widget/build.sh` (swiftc, kein Xcode-Projekt), danach `./start.sh`.

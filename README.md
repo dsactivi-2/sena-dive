@@ -162,3 +162,14 @@ Eigene Weckwörter:
 Die RPC-Instanz wird mit `--no-skills --no-mcp --tools desktop_observe,desktop_act,desktop_driver,bash,read` gestartet
 (`PI_VOICE_TOOLS` ueberschreibt die Liste). Kontext: `/Users/Shared/pi-voice/AGENTS.md` (Kopie: `voice-AGENTS.md`) —
 nur Bildschirm/Maus/Tastatur per cua-driver + API per bash; Ziel nennen statt Schrittliste.
+
+
+## Tests & CI
+
+```bash
+python3 -m unittest tests/test_wakegate.py -v    # 7 Gate-Unit-Tests
+pip-audit --disable-pip --no-deps -r requirements.txt
+pip-audit --disable-pip --no-deps -r requirements-oww.txt
+```
+GitHub Actions (`.github/workflows/ci.yml`, Job `tests`): py_compile, `bash -n`, Unit-Tests, Swift-Build, pip-audit.
+`main` ist geschützt (PR + linear history + required check `tests`) — nur Squash-Merge.
