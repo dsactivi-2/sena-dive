@@ -20,7 +20,7 @@ jobs:
 
       - name: Shell syntax (bash -n)
         run: |
-          for f in start.sh stop.sh setup-jev.sh pi-profile.sh install-agent-alias.sh widget/build.sh widget/run.sh tests/smoke.sh; do
+          for f in start.sh stop.sh setup-jev.sh pi-profile.sh install-agent-alias.sh agent-profile-init.sh widget/build.sh widget/run.sh tests/smoke.sh; do
             bash -n "$f" && echo "OK $f"
           done
 
