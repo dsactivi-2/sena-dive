@@ -393,6 +393,10 @@ nur für dieses Projekt und wird mit dem Repo committet:
 
 - **Start:** `cd ~/pi-listen && ./pi-profile.sh` (oder einfach `pi` im Repo). `--agent-dir` ist nicht nötig;
   Auth/Sessions/globales Modell bleiben in `~/.pi/agent` (Secrets nie ins Repo).
+- **Globaler Alias:** `./install-agent-alias.sh [name]` legt `~/.local/bin/<name>` an (Default `pi-listen`),
+  das von jedem Verzeichnis aus ins Repo wechselt und `pi` mit dem Projektprofil startet (`pi-listen` eintippen).
+  Für weitere Repos: `.pi/` + `pi-profile.sh` anlegen, `./install-agent-alias.sh` dort ausführen (z. B. Alias `mein-repo`).
+  Der Alias ist ein Wrapper-Skript in `~/.local/bin` (im PATH via `~/.zshrc`), kein zsh-Alias — funktioniert in jeder Shell.
 - **Installieren:** `pi install -l npm:<pkg>` (Projekt-Package), `pi mcp add -l <name> -- <cmd>` (Projekt-MCP).
   Paket-Cache `.pi/npm/` ist gitignored; die Deklaration in `.pi/settings.json` wird committet.
   Eigene Skills/Extensions direkt unter `.pi/skills/` bzw. `.pi/extensions/` ablegen → vollständig im Git.

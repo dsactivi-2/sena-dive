@@ -34,10 +34,11 @@ tail -f logs/listen.log ; tail -f logs/errors.log
 python3 -m unittest discover -s tests -v   # 26 Unit-Tests
 ./tests/smoke.sh                             # lokal: Syntax + Tests + Wake-Simulation
 python3 -m py_compile pi_listen.py wake_oww.py
-for f in start.sh stop.sh setup-jev.sh pi-profile.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
+for f in start.sh stop.sh setup-jev.sh pi-profile.sh install-agent-alias.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
 ./widget/build.sh
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt
+./install-agent-alias.sh    # globaler Alias pi-listen -> ~/.local/bin/pi-listen
 ```
 Audio-Datei-Test (ohne Mikro): `.venv/bin/python pi_listen.py --engine deepgram --audio-file x.pcm --no-pi`
 · Wake-Simulation: `.venv-oww/bin/python wake_oww.py --model alexa --audio-file alexa.pcm`.

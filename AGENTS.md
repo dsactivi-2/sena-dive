@@ -8,7 +8,7 @@ cua-driver (Maus/Tastatur/Bildschirm) oder `bash` (API). Kein Hermes, kein TTS.
 - **Analyse & Roadmap:** [`docs/EMPFEHLUNGEN.md`](docs/EMPFEHLUNGEN.md)
 - **Übergabe/Stand:** [`docs/HANDOFF.md`](docs/HANDOFF.md)
 - **Skill für Agenten:** [`.pi/skills/pi-listen/SKILL.md`](.pi/skills/pi-listen/SKILL.md) (`.claude/skills/pi-listen` ist Symlink dorthin)
-- **Pi-Projektprofil:** `.pi/` (Skill, `APPEND_SYSTEM.md`, `settings.json`; Start: `cd ~/pi-listen && pi` oder `./pi-profile.sh`)
+- **Pi-Projektprofil:** `.pi/` (Skill, `APPEND_SYSTEM.md`, `settings.json`; Start: `cd ~/pi-listen && pi`, `./pi-profile.sh` oder globaler Alias `pi-listen`; Alias einrichten: `./install-agent-alias.sh [name]`)
 - **Offene Aufgaben:** GitHub Issues — `gh issue list -R dsactivi-2/sena-dive`
 
 ## Befehle (verifiziert)
@@ -22,7 +22,7 @@ tail -f logs/errors.log    # nur Fehler (auch runtime/alert.json → rotes Banne
 python3 -m unittest discover -s tests -v     # 26 Unit-Tests (WakeGate, .env, Deepgram-Params, MicWatchdog)
 ./tests/smoke.sh            # lokal: Syntax + Tests + Wake-Simulation (TTS-Audio)
 python3 -m py_compile pi_listen.py wake_oww.py
-for f in start.sh stop.sh setup-jev.sh pi-profile.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
+for f in start.sh stop.sh setup-jev.sh pi-profile.sh install-agent-alias.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
 ./widget/build.sh          # 3 Swift-Panels (pi-voice-panel, pi-answer-panel, pi-alert-panel)
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt
