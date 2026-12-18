@@ -100,12 +100,14 @@ Transkript-Weckwort (Liste `PI_WAKE_WORD`) möglich.
 
 - Eigene Python-3.12-Venv mit `openwakeword` (onnxruntime, numpy …).
 - Liest PCM über `pi_listen.mic_chunks(None)` (eigener ffmpeg-Capture, Auto-Follow), ONNX-Modell
-  (`--model`, ENV `PI_WAKE_OWW_MODEL`, hier `alexa`), 80-ms-Frames (1280 Samples), Threshold 0.5,
+  (`--model`, ENV `PI_WAKE_OWW_MODEL`, hier `alexa`), 80-ms-Frames (1280 Samples), Threshold 0.6,
   Cooldown 2 s.
 - Bei Erkennung: `runtime/wake.ts` = Zeitstempel; Log `openWakeWord: WECKWORT erkannt (score …)`.
 - Vortrainierte Modelle: `alexa`, `hey_mycroft`, `hey_jarvis`, `hey_rhasspy` (+ timer/weather).
   Kein fertiges „Pi"-Modell. Eigenes Modell → Porcupine (Picovoice AccessKey) oder Training.
 - Erkennung nutzt denselben Timing-Trick: bei `---audio-file` für Tests (`wake_oww.py --audio-file x.pcm`).
+  **Testmodus isoliert:** `--audio-file` schreibt standardmäßig NICHT `runtime/wake.ts` (sonst würde der
+  laufende Listener ohne Wakeword wecken); Schreiben nur explizit via `--wake-file <pfad>`.
 
 ### 3.3 Intent Gate (`WakeGate` in `pi_listen.py`)
 
@@ -256,7 +258,7 @@ Lokal in `~/pi-listen/.env` (chmod 600, gitignored). Vorlage: `.env.example`.
 | `PI_ALERT_HIDE_S` | `25` | Alert-Banner-Dauer (in `.env`/`.env.example`) |
 | `PI_VOICE_TOOLS` | `desktop_observe,desktop_act,desktop_driver,bash,read` | Tool-Allowlist der Voice-pi |
 | `PI_GATE_*`, `PI_WAKE_WORD` | s. 3.3 | Intent Gate |
-| `PI_WAKE_OWW*` | `true` / `alexa` / `0.5` / `2` | lokaler Wecker (an, Modell, Threshold, Cooldown) |
+| `PI_WAKE_OWW*` | `true` / `alexa` / `0.6` / `2` | lokaler Wecker (an, Modell, Threshold, Cooldown; 0.5 zu fehleranfällig → 0.6) |
 
 ### Soniox
 `SONIOX_API_KEY`, `SONIOX_MODEL=stt-rt-v6`

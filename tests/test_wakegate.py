@@ -4,6 +4,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,7 +68,8 @@ class WakeGateTest(unittest.TestCase):
     def test_wake_datei_oeffnet_fenster(self):
         self.assertFalse(self.gate.is_open())
         Path(self.tmp.name).write_text(str(time.time()))
-        self.assertTrue(self.gate.is_open())
+        with mock.patch.object(pl, "log"):   # nicht ins echte logs/listen.log schreiben
+            self.assertTrue(self.gate.is_open())
         self.assertGreater(self.gate.until, time.time())
         self.assertFalse(self.gate.is_open()) if False else None
 

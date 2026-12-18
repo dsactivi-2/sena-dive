@@ -148,7 +148,7 @@ def spawn_wake_oww(args) -> None:
         log("openWakeWord: nicht installiert (.venv-oww/wake_oww.py fehlt) — übersprungen")
         return
     cmd = [str(exe), str(script), "--model", model,
-           "--threshold", os.environ.get("PI_WAKE_OWW_THRESHOLD", "0.5"),
+           "--threshold", os.environ.get("PI_WAKE_OWW_THRESHOLD", "0.6"),
            "--cooldown", os.environ.get("PI_WAKE_OWW_COOLDOWN", "2")]
     if args.device is not None:
         cmd += ["--device", str(args.device)]

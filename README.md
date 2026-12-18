@@ -127,7 +127,7 @@ hört über ein eigenes ffmpeg-Mikro (Auto-Follow) und erkennt das Weckwort **lo
 ```
 PI_WAKE_OWW=true                 # default: lokaler Wecker an
 PI_WAKE_OWW_MODEL=hey_jarvis     # vortrainiert: alexa | hey_mycroft | hey_jarvis | hey_rhasspy
-PI_WAKE_OWW_THRESHOLD=0.5
+PI_WAKE_OWW_THRESHOLD=0.6
 PI_WAKE_OWW_COOLDOWN=2
 ```
 

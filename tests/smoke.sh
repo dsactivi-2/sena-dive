@@ -22,15 +22,21 @@ elif ! command -v say >/dev/null || ! command -v ffmpeg >/dev/null; then
 else
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
+  wake_before=$(cat runtime/wake.ts 2>/dev/null || true)
   if say -v Samantha "Alexa" -o "$tmp/alexa.aiff" 2>/dev/null &&
      ffmpeg -nostdin -hide_banner -loglevel error -y -i "$tmp/alexa.aiff" \
        -ac 1 -ar 16000 -f s16le -acodec pcm_s16le "$tmp/alexa.pcm"; then
-    out=$(.venv-oww/bin/python wake_oww.py --model alexa --threshold 0.5 --audio-file "$tmp/alexa.pcm" 2>&1 || true)
+    out=$(.venv-oww/bin/python wake_oww.py --model alexa --threshold 0.6 --audio-file "$tmp/alexa.pcm" 2>&1 || true)
     printf '%s\n' "$out" | tail -3
     if printf '%s\n' "$out" | grep -q "WECKWORT erkannt"; then
       echo "OK: Wake erkannt"
     else
       echo "FEHLER: Wake nicht erkannt"
+      fail=1
+    fi
+    wake_after=$(cat runtime/wake.ts 2>/dev/null || true)
+    if [ "$wake_before" != "$wake_after" ]; then
+      echo "FEHLER: Wake-Simulation hat runtime/wake.ts verändert (würde Live-Listener wecken!)"
       fail=1
     fi
   else

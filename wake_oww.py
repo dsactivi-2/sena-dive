@@ -24,10 +24,11 @@ import pi_listen as pl  # noqa: E402  (mic_chunks, log, load_dotenv)
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="hey_jarvis", help="openWakeWord-Modell (alexa|hey_mycroft|hey_jarvis|hey_rhasspy)")
-    ap.add_argument("--threshold", type=float, default=0.5)
+    ap.add_argument("--threshold", type=float, default=0.6)
     ap.add_argument("--cooldown", type=float, default=2.0)
     ap.add_argument("--device", default=None, help="AVFoundation-Index (default: automatisch)")
-    ap.add_argument("--audio-file", default=None, help="PCM s16le 16k mono Datei (Test)")
+    ap.add_argument("--audio-file", default=None, help="PCM s16le 16k mono Datei (Test; schreibt NICHT runtime/wake.ts)")
+    ap.add_argument("--wake-file", default=None, help="Ziel für Wake-Zeitstempel (Default runtime/wake.ts; bei --audio-file ohne Angabe: keine)")
     args = ap.parse_args()
 
     pl.load_dotenv()
@@ -36,8 +37,14 @@ def main() -> None:
 
     model = Model(wakeword_models=[args.model], inference_framework="onnx")
 
-    wake_file = pl.HERE / "runtime" / "wake.ts"
-    wake_file.parent.mkdir(parents=True, exist_ok=True)
+    if args.wake_file:
+        wake_file = Path(args.wake_file)
+    elif args.audio_file:
+        wake_file = None   # Testmodus: nie den laufenden Listener wecken
+    else:
+        wake_file = pl.HERE / "runtime" / "wake.ts"
+    if wake_file is not None:
+        wake_file.parent.mkdir(parents=True, exist_ok=True)
     last = 0.0
 
     def _term(*_a):
@@ -61,8 +68,11 @@ def main() -> None:
                 sc = float(max(scores.values())) if scores else 0.0
                 if sc > args.threshold and (time.time() - last) >= args.cooldown:
                     last = time.time()
-                    wake_file.write_text(str(last))
-                    pl.log(f"openWakeWord: WECKWORT erkannt (score {sc:.2f}) → Gate-Fenster offen")
+                    if wake_file is not None:
+                        wake_file.write_text(str(last))
+                        pl.log(f"openWakeWord: WECKWORT erkannt (score {sc:.2f}) → Gate-Fenster offen")
+                    else:
+                        pl.log(f"openWakeWord: WECKWORT erkannt (score {sc:.2f}) → Test (keine wake.ts geschrieben)")
     except SystemExit:
         pass
     finally:
