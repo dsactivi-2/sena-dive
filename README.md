@@ -1,11 +1,15 @@
-# pi-listen — Live: du redest, Soniox schreibt, pi handelt
+# pi-listen — Live: du redest, pi handelt
 
 Start:  ./start.sh      Stop: ./stop.sh      Log: logs/listen.log
 
-Ablauf: Mikro (ffmpeg avfoundation :0, 16 kHz mono) → Soniox Realtime `stt-rt-v6`
-(de, Endpoint Detection → `<end>`-Token) → finaler Satz als Prompt an
-`pi --mode rpc` (cwd /Users/Shared/pi-voice, AGENTS.md dort) → pi nutzt seine
-Tools (cua-desktop, bash, …). Kein Hermes, kein TTS.
+**Vollständige Dokumentation:** [`docs/DOKUMENTATION.md`](docs/DOKUMENTATION.md)
+**Analyse & Roadmap:** [`docs/EMPFEHLUNGEN.md`](docs/EMPFEHLUNGEN.md)
+
+Ablauf (Default): Mikro (ffmpeg, 16 kHz mono) → openWakeWord lokal (`alexa`) → Intent Gate →
+Deepgram Live-STT (`nova-3-general`, erst nach Wake) → finaler Satz → `pi --mode rpc`
+(cwd /Users/Shared/pi-voice, Allowlist desktop_observe/desktop_act/desktop_driver/bash/read) →
+pi handelt mit cua-driver (Maus/Bildschirm) oder bash (API). Kein Hermes, kein TTS.
+Soniox (`stt-rt-v6`) ist als alternative Engine umschaltbar.
 
 ## Widget (Live-Panel)
 
