@@ -29,7 +29,7 @@ Das Projekt läuft: lokale Voice-Steuerung für macOS — **Wake-Word „Alexa" 
 ## So übernimmst du (für den nächsten Agenten)
 
 1. `cd ~/pi-listen && git pull && git log --oneline -10 && git status`
-2. Starte mit dem Projektprofil: `pi-listen` (Alias in `~/.local/bin`, von jedem Pfad aus) oder `cd ~/pi-listen && ./pi-profile.sh` (lädt `.pi/` automatisch: Skill,
+2. Starte mit dem Projektprofil: `pi-listen` (Alias in `~/.local/bin`, von jedem Pfad aus; andere Repos: `pi-agent-init [--name ALIAS] [REPO]`) oder `cd ~/pi-listen && ./pi-profile.sh` (lädt `.pi/` automatisch: Skill,
    APPEND_SYSTEM, settings/packages). Einlesen: **AGENTS.md** (Regeln), **docs/DOKUMENTATION.md** (alles),
    **docs/EMPFEHLUNGEN.md** (Roadmap), **.pi/skills/pi-listen/SKILL.md** (Skill).
 3. Offene Aufgaben: `gh issue list -R dsactivi-2/sena-dive --state open`

@@ -8,7 +8,7 @@ cua-driver (Maus/Tastatur/Bildschirm) oder `bash` (API). Kein Hermes, kein TTS.
 - **Analyse & Roadmap:** [`docs/EMPFEHLUNGEN.md`](docs/EMPFEHLUNGEN.md)
 - **Übergabe/Stand:** [`docs/HANDOFF.md`](docs/HANDOFF.md)
 - **Skill für Agenten:** [`.pi/skills/pi-listen/SKILL.md`](.pi/skills/pi-listen/SKILL.md) (`.claude/skills/pi-listen` ist Symlink dorthin)
-- **Pi-Projektprofil:** `.pi/` (Skill, `APPEND_SYSTEM.md`, `settings.json`; Start: `cd ~/pi-listen && pi`, `./pi-profile.sh` oder globaler Alias `pi-listen`; Alias einrichten: `./install-agent-alias.sh [name]`)
+- **Pi-Projektprofil:** `.pi/` (Skill, `APPEND_SYSTEM.md`, `settings.json`; Start: `cd ~/pi-listen && pi`, `./pi-profile.sh` oder globaler Alias `pi-listen`; Alias einrichten: `./install-agent-alias.sh [name]`; andere Repos: `pi-agent-init [--name ALIAS] [REPO]`)
 - **Offene Aufgaben:** GitHub Issues — `gh issue list -R dsactivi-2/sena-dive`
 
 ## Befehle (verifiziert)

@@ -39,6 +39,7 @@ for f in start.sh stop.sh setup-jev.sh pi-profile.sh install-agent-alias.sh widg
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt
 ./install-agent-alias.sh    # globaler Alias pi-listen -> ~/.local/bin/pi-listen
+pi-agent-init [--name ALIAS] [REPO]   # gleiches Muster in anderem Repo anlegen
 ```
 Audio-Datei-Test (ohne Mikro): `.venv/bin/python pi_listen.py --engine deepgram --audio-file x.pcm --no-pi`
 · Wake-Simulation: `.venv-oww/bin/python wake_oww.py --model alexa --audio-file alexa.pcm`.
