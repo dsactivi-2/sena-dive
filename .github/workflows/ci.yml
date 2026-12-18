@@ -30,6 +30,11 @@ jobs:
       - name: Swift build (3 panels)
         run: ./widget/build.sh
 
+      - name: Set up Python 3.12 (für pip-audit)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: pip-audit (dependencies)
         run: |
           python3 -m venv .audit-venv
