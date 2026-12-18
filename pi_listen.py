@@ -83,9 +83,9 @@ def load_soniox_key() -> str:
     raise SystemExit("SONIOX_API_KEY nicht gefunden")
 
 
-def load_dotenv() -> None:
-    """Projekt-.env laden (KEY=VALUE); vorhandene Umgebungsvariablen haben Vorrang."""
-    p = HERE / ".env"
+def load_dotenv(path: Path | None = None) -> None:
+    """.env laden (KEY=VALUE); .env ist für den Listener authoritativ und überschreibt geerbte Werte."""
+    p = path or (HERE / ".env")
     if not p.exists():
         return
     for raw in p.read_text(encoding="utf-8").splitlines():
@@ -501,34 +501,70 @@ def detect_input_device() -> tuple[str, str]:
     return "0", "?"
 
 
+class MicWatchdog:
+    """Überwacht den ffmpeg-Capture: Gerätewechsel oder >timeout s ohne Daten → killt den Prozess."""
+
+    def __init__(self, get_name=None, timeout: float = 6.0, log_fn=log, error_fn=log_error):
+        self.get_name = get_name or default_input_name
+        self.timeout = timeout
+        self.log_fn = log_fn
+        self.error_fn = error_fn
+        self.proc = None
+        self.name = "?"
+        self.last = time.time()
+        self.device_name: str | None = None
+
+    def attach(self, proc, name: str) -> None:
+        self.proc = proc
+        self.name = name
+        self.last = time.time()
+
+    def detach(self, proc=None) -> None:
+        if proc is None or self.proc is proc:
+            self.proc = None
+
+    def touch(self) -> None:
+        """Datenfluss melden (verhindert Timeout)."""
+        self.last = time.time()
+
+    def check(self, now: float | None = None) -> str | None:
+        """Ein Prüfschritt: liefert 'switch' | 'timeout' | None."""
+        now = time.time() if now is None else now
+        cur = self.get_name()
+        result: str | None = None
+        if cur and self.device_name and cur != self.device_name:
+            self.log_fn(f"Mikrofon-Wechsel erkannt: {self.device_name} -> {cur}")
+            if self.proc is not None:
+                try:
+                    self.proc.kill()
+                except Exception:
+                    pass
+            result = "switch"
+        if cur:
+            self.device_name = cur
+        if self.proc is not None and now - self.last > self.timeout:
+            self.error_fn(f"Mikrofon liefert seit >{int(self.timeout)}s keine Daten ({self.name}) — Capture wird neu gestartet")
+            try:
+                self.proc.kill()
+            except Exception:
+                pass
+            result = "timeout"
+        return result
+
+
 def mic_chunks(device: str | None):
     """Mikro-PCM-Stream. device=None → folgt automatisch dem System-Standard-Eingang
     (Wechsel z. B. AirPods <-> MacBook-Mikrofon werden erkannt und der ffmpeg-Capture neu gestartet)."""
-    state: dict = {"proc": None, "last": time.time(), "name": "?"}
+    wd: MicWatchdog | None = None
     stop = threading.Event()
 
     if device is None:
+        wd = MicWatchdog()
+
         def watcher() -> None:
-            last = default_input_name()
             while not stop.wait(1.0):
-                cur = default_input_name()
-                if cur and last and cur != last:
-                    log(f"Mikrofon-Wechsel erkannt: {last} -> {cur}")
-                    p = state.get("proc")
-                    if p is not None:
-                        try:
-                            p.kill()
-                        except Exception:
-                            pass
-                if cur:
-                    last = cur
-                p = state.get("proc")
-                if p is not None and time.time() - state.get("last", 0) > 6.0:
-                    log_error(f"Mikrofon liefert seit >6s keine Daten ({state.get('name')}) — Capture wird neu gestartet")
-                    try:
-                        p.kill()
-                    except Exception:
-                        pass
+                wd.check()
+
         threading.Thread(target=watcher, daemon=True).start()
 
     try:
@@ -545,19 +581,20 @@ def mic_chunks(device: str | None):
                 "-ac", "1", "-ar", "16000", "-f", "s16le", "-acodec", "pcm_s16le", "pipe:1",
             ]
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-            state["proc"] = p
-            state["name"] = name if device is None else f"Index {device}"
-            state["last"] = time.time()
+            if wd is not None:
+                wd.attach(p, name)
             assert p.stdout
             try:
                 while True:
                     b = p.stdout.read(2048)
                     if not b:
                         break
-                    state["last"] = time.time()
+                    if wd is not None:
+                        wd.touch()
                     yield b
             finally:
-                state["proc"] = None
+                if wd is not None:
+                    wd.detach(p)
                 try:
                     p.kill()
                 except Exception:
@@ -628,19 +665,12 @@ def _env_bool(name: str, default: bool) -> bool:
     return v.strip().lower() in ("1", "true", "yes", "on")
 
 
-def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: threading.Event) -> None:
-    """Deepgram Live-STT (nova-3) inkl. Zusatzfunktionen — alle über DEEPGRAM_*-ENV steuerbar:
-    smart_format, interim_results, endpointing, keyterm, diarize/diarize_model, punctuate,
-    profanity_filter, redact, replace, search, keywords, vad_events, dictation, numerals, utterance_end_ms."""
-    import asyncio
-    from urllib.parse import urlencode
-    import websockets
+def build_deepgram_params(lang: str, gate=None) -> tuple[list[tuple[str, str]], list[str]]:
+    """Deepgram-WS-Parameter aus DEEPGRAM_*-ENV bauen. Liefert (params, warnings).
 
-    key = os.environ.get("DEEPGRAM_API_KEY", "").strip()
-    if not key:
-        raise SystemExit("DEEPGRAM_API_KEY fehlt (in ~/pi-listen/.env setzen)")
-    model = os.environ.get("DEEPGRAM_MODEL", "nova-3-general").strip()
-    lang = "multi" if args.lang == "auto" else args.lang
+    Diarization: diarize_model und diarize NIEMALS kombinieren (Deepgram HTTP 400).
+    """
+    warnings: list[str] = []
 
     def _flag(name: str, default: bool) -> str:
         return "true" if _env_bool(name, default) else "false"
@@ -649,6 +679,7 @@ def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: thr
         raw = os.environ.get(env_name, "").strip()
         return [x.strip() for x in re.split(r"[|\n]", raw) if x.strip()] if raw else []
 
+    model = os.environ.get("DEEPGRAM_MODEL", "nova-3-general").strip()
     params: list[tuple[str, str]] = [
         ("model", model),
         ("language", lang),
@@ -676,12 +707,11 @@ def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: thr
     for term in _split("DEEPGRAM_KEYTERMS"):
         params.append(("keyterm", term))
     # Weckwort zusätzlich als Keyterm, sonst schluckt Deepgram kurze Wörter wie "Pi"
-    gate = getattr(args, "gate", None)
     if gate is not None and gate.enabled():
         for v in gate.variants:
             if v not in [t for k, t in params if k == "keyterm"]:
                 params.append(("keyterm", v))
-        log(f"Deepgram: Weckwort als Keyterm gepromptet: {gate.variants}")
+        warnings.append(f"Deepgram: Weckwort als Keyterm gepromptet: {gate.variants}")
     for phrase in _split("DEEPGRAM_SEARCH"):
         params.append(("search", phrase))
     for item in _split("DEEPGRAM_REPLACE"):
@@ -689,22 +719,42 @@ def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: thr
     kws = os.environ.get("DEEPGRAM_KEYWORDS", "").strip()
     if kws:
         if "nova-3" in model.lower():
-            log("Deepgram: DEEPGRAM_KEYWORDS wird bei Nova 3 nicht unterstützt — ignoriert (nutze DEEPGRAM_KEYTERMS)")
+            warnings.append("Deepgram: DEEPGRAM_KEYWORDS wird bei Nova 3 nicht unterstützt — ignoriert (nutze DEEPGRAM_KEYTERMS)")
         else:
             params.append(("keywords", kws.replace("|", ",")))
     if _env_bool("DEEPGRAM_DICTATION", False):
         if lang == "de":
-            log("Deepgram: DEEPGRAM_DICTATION ist für Deutsch (de) nicht verfügbar — ignoriert")
+            warnings.append("Deepgram: DEEPGRAM_DICTATION ist für Deutsch (de) nicht verfügbar — ignoriert")
         else:
             params.append(("dictation", "true"))
     redact = os.environ.get("DEEPGRAM_REDACT", "").strip()
     if redact:
         if lang == "de":
-            log("Deepgram: DEEPGRAM_REDACT ist für Deutsch (de) nicht verfügbar — ignoriert")
+            warnings.append("Deepgram: DEEPGRAM_REDACT ist für Deutsch (de) nicht verfügbar — ignoriert")
         else:
             params.append(("redact", redact))
+    return params, warnings
+
+
+def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: threading.Event) -> None:
+    """Deepgram Live-STT (nova-3) inkl. Zusatzfunktionen — alle über DEEPGRAM_*-ENV steuerbar:
+    smart_format, interim_results, endpointing, keyterm, diarize/diarize_model, punctuate,
+    profanity_filter, redact, replace, search, keywords, vad_events, dictation, numerals, utterance_end_ms."""
+    import asyncio
+    from urllib.parse import urlencode
+    import websockets
+
+    key = os.environ.get("DEEPGRAM_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("DEEPGRAM_API_KEY fehlt (in ~/pi-listen/.env setzen)")
+    model = os.environ.get("DEEPGRAM_MODEL", "nova-3-general").strip()
+    lang = "multi" if args.lang == "auto" else args.lang
+    params, warnings = build_deepgram_params(lang, getattr(args, "gate", None))
+    for w in warnings:
+        log(w)
     url = "wss://api.deepgram.com/v1/listen?" + urlencode(params)
     log("Deepgram-Parameter: " + ", ".join(f"{k}={v}" for k, v in params if k not in ("encoding", "sample_rate", "channels")))
+
 
     mode = (os.environ.get("PI_STT_ACTIVE", "always").strip().lower() or "always")
     wake_only = mode == "wake"

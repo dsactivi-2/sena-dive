@@ -17,7 +17,7 @@ Stand: 2026-12-18 · Basis: `4c2ece4`
 - **Tempo**: cua-Cursor `fitts`, fast_path, badges minimal, `open -a`/`run_steps` in AGENTS.
 - **Schutz**: `main` mit GitHub-Ruleset (deletion, non_fast_forward, pull_request mit Thread-Resolution,
   required_linear_history, required_status_checks `tests`); `.env` gitignored; Doku in `docs/`.
-- **Tests/CI**: `tests/test_wakegate.py` (7 Unit-Tests), GitHub-Actions-CI (`tests`), pip-audit
+- **Tests/CI**: 26 Unit-Tests (`tests/test_wakegate.py` + `tests/test_core.py`), lokaler Smoke (`tests/smoke.sh`), GitHub-Actions-CI (`tests`), pip-audit
   (`--disable-pip --no-deps` auf `requirements.txt`/`requirements-oww.txt`).
 
 **Ehrlicher Status:** Der Happy-Path funktioniert (Wake → Deepgram → pi → Aktion).
@@ -27,11 +27,12 @@ Der Ausfall eben (Mikro-Index-Wechsel + hängender ffmpeg) hat gezeigt: Robusthe
 
 ## Stufe 2 — Must-have (jetzt als Nächstes)
 
-1. **Automatisierte Tests + CI** — *teilweise erledigt*
-   - ✅ WakeGate-Unit-Tests (`tests/test_wakegate.py`, 7 Tests) + CI-Job `tests` (py_compile, `bash -n`,
-     unittest, Swift-Build, pip-audit `--disable-pip --no-deps`) + required status check `tests` im Ruleset.
-   - ⬜ offen: Unit-Tests für `mic_chunks`-Watchdog (Fake-Prozess), Deepgram-Param-Builder
-     (`diarize`-Konflikt), `.env`-Loader; E2E-Smoke als Skript.
+1. **Automatisierte Tests + CI** — ✅ erledigt
+   - ✅ WakeGate-Unit-Tests (`tests/test_wakegate.py`, 7 Tests) + `tests/test_core.py` (19 Tests: .env-Loader,
+     Deepgram-Param-Builder inkl. `diarize`-Konflikt, MicWatchdog-Wechsel/Timeout mit Fake-Prozess).
+   - ✅ Lokaler Smoke `tests/smoke.sh` (Syntax, alle Tests, Wake-Simulation per TTS-Audio).
+   - ✅ CI-Job `tests` (py_compile, `bash -n`, `unittest discover`, Swift-Build, pip-audit) + required check.
+   - ⬜ offen (optional): automatisierter Cloud-E2E (Deepgram→pi) nur mit Test-Key/Guard.
 2. **Alert-Banner verifizieren / zeigen lassen bei echten Fehlern**
    - ⬜ `pi-alert-panel` beim nächsten echten Fehler prüfen (sichtbar/lesbar?).
    - ✅ `PI_ALERT_HIDE_S` in `.env`/`.env.example` aufgenommen.

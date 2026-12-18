@@ -167,7 +167,8 @@ nur Bildschirm/Maus/Tastatur per cua-driver + API per bash; Ziel nennen statt Sc
 ## Tests & CI
 
 ```bash
-python3 -m unittest tests/test_wakegate.py -v    # 7 Gate-Unit-Tests
+python3 -m unittest discover -s tests -v        # 26 Unit-Tests
+./tests/smoke.sh                                 # lokal: inkl. Wake-Simulation (TTS-Audio)
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt
 ```

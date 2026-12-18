@@ -31,9 +31,10 @@ oder `bash` (API). Antworten in 3 AppKit-Panels (Verlauf, Antwort 20 s, Fehler-B
 cd ~/pi-listen
 ./start.sh ; ./stop.sh
 tail -f logs/listen.log ; tail -f logs/errors.log
-python3 -m unittest tests/test_wakegate.py -v
+python3 -m unittest discover -s tests -v   # 26 Unit-Tests
+./tests/smoke.sh                             # lokal: Syntax + Tests + Wake-Simulation
 python3 -m py_compile pi_listen.py wake_oww.py
-for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh; do bash -n "$f"; done
+for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
 ./widget/build.sh
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt

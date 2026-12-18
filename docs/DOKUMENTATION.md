@@ -219,6 +219,8 @@ Build: `widget/build.sh` (baut alle 3; Binaries in `.gitignore`). Listener start
 ├── requirements.txt        gepinnte Pakete .venv (pip freeze)
 ├── requirements-oww.txt    gepinnte Pakete .venv-oww (pip freeze)
 ├── tests/test_wakegate.py  Unit-Tests Intent Gate
+├── tests/test_core.py      Unit-Tests .env-Loader, Deepgram-Params, MicWatchdog
+├── tests/smoke.sh          lokaler Smoke-Test (Syntax, Tests, Wake-Simulation)
 ├── .github/workflows/ci.yml  CI (Tests + pip-audit)
 ├── .env                    LOKAL (ignoriert) – Keys & Einstellungen
 ├── .env.example            Vorlage (ohne Secrets)
@@ -344,8 +346,8 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
 - openWakeWord: nur vortrainierte Modelle (engl.); `alexa` = aktiv; eigenes Wort aufwändig/Porcupine.
 - Gate-Fenster ist rein zeitbasiert (120 s); Pause >120 s → Weckwort nötig.
 - STT-Cloud-Abhängigkeit (Deepgram); kein automatischer lokaler Fallback eingebaut (whisper.cpp vorhanden, kein Modell; Vosk-Modell entfernt).
-- Automatisierte Tests: WakeGate-Unit-Tests + GitHub-Actions-CI (py_compile, `bash -n`, Swift-Build, pip-audit).
-  End-to-End (Mikro→Deepgram→pi→cua) nur manuell/Smoke-Tests — kein automatisierter E2E-Test.
+- Automatisierte Tests: 26 Unit-Tests (WakeGate, .env-Loader, Deepgram-Parameter-Builder, MicWatchdog) + GitHub-Actions-CI (py_compile, `bash -n`, Unit-Tests, Swift-Build, pip-audit).
+  End-to-End (Mikro→Deepgram→pi→cua) nur manuell/Smoke-Tests (`tests/smoke.sh`, `./stop.sh && ./start.sh`) — kein automatisierter Cloud-E2E-Test.
 - JEV-Patch liegt in node_modules → wird von `pi update` überschrieben (setup-jev.sh erneut ausführen).
 - Keine Multi-Instanz-Orchestrierung; ein Desktop-Controller (cua-driver-Guide: „one controller for a shared desktop").
 
@@ -353,14 +355,18 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
 
 ## 11. Tests (was aktuell geprüft ist)
 
-- `python -m py_compile pi_listen.py wake_oww.py`
-- `bash -n` aller Shell-Skripte; `swiftc`-Build.
-- Smoke: `./stop.sh && ./start.sh` → Logs zeigen Deepgram-Bereitschaft, Mikro, Wecker.
-- Wake-Simulation: `wake_oww.py --model alexa --audio-file alexa.pcm` → `WECKWORT erkannt` → Gate offen →
+- **Unit-Tests:** `python3 -m unittest discover -s tests -v` — 26 Tests:
+  `tests/test_wakegate.py` (7 Gate-Tests) + `tests/test_core.py` (19: .env-Loader autoritativ,
+  Deepgram-Parameter inkl. `diarize`-Konflikt/Nova-3-Keywords/de-Redact, MicWatchdog-Wechsel/Timeout).
+- **Lokaler Smoke:** `./tests/smoke.sh` — Syntax (`py_compile`, `bash -n`), alle Unit-Tests,
+  Wake-Simulation per TTS-Audio (`say` → `ffmpeg` → `wake_oww.py --audio-file …` → `WECKWORT erkannt`).
+- `python3 -m py_compile pi_listen.py wake_oww.py`; `bash -n` aller Shell-Skripte; `swiftc`-Build (`widget/build.sh`).
+- Live-Smoke: `./stop.sh && ./start.sh` → Logs zeigen Deepgram-Bereitschaft, Mikro, Wecker.
+- Wake-Simulation manuell: `wake_oww.py --model alexa --audio-file alexa.pcm` → `WECKWORT erkannt` → Gate offen →
   `Deepgram verbunden … Wake aktiv`.
 - STT-Datei-Test: Deepgram-Transkript → pi-RPC-Prompt → Antwort (Log).
 - Fehlerpfad: `log_error(...)` → `errors.log` + `runtime/alert.json` (Banner) getestet.
 - **GitHub Actions CI** (`.github/workflows/ci.yml`, Job `tests`, `runs-on: macos-latest`):
-  py_compile, `bash -n`, WakeGate-Unit-Tests, Swift-Build + **pip-audit** (`--disable-pip --no-deps`
+  py_compile, `bash -n`, alle Unit-Tests (`discover`), Swift-Build + **pip-audit** (`--disable-pip --no-deps`
   auf `requirements.txt` / `requirements-oww.txt`, gepinnte `pip freeze`-Listen — ohne pip-Installation).
 - Siehe auch `docs/EMPFEHLUNGEN.md` (Stufe 2: Test-Automatisierung).

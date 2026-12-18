@@ -18,9 +18,10 @@ cua-driver (Maus/Tastatur/Bildschirm) oder `bash` (API). Kein Hermes, kein TTS.
 tail -f logs/listen.log    # Live: STT [end]: … / Gate … / pi: tool … / pi sagt: …
 tail -f logs/errors.log    # nur Fehler (auch runtime/alert.json → rotes Banner)
 
-python3 -m unittest tests/test_wakegate.py -v
+python3 -m unittest discover -s tests -v     # 26 Unit-Tests (WakeGate, .env, Deepgram-Params, MicWatchdog)
+./tests/smoke.sh            # lokal: Syntax + Tests + Wake-Simulation (TTS-Audio)
 python3 -m py_compile pi_listen.py wake_oww.py
-for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh; do bash -n "$f"; done
+for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh tests/smoke.sh; do bash -n "$f"; done
 ./widget/build.sh          # 3 Swift-Panels (pi-voice-panel, pi-answer-panel, pi-alert-panel)
 pip-audit --disable-pip --no-deps -r requirements.txt
 pip-audit --disable-pip --no-deps -r requirements-oww.txt
@@ -69,6 +70,8 @@ pip-audit --disable-pip --no-deps -r requirements-oww.txt
 | `.env.example` | Vorlage aller ENV-Variablen (Doku-Tabelle in `docs/DOKUMENTATION.md` §5) |
 | `requirements*.txt` | pip-freeze-Listen (.venv / .venv-oww) für pip-audit |
 | `tests/test_wakegate.py` | Unit-Tests Intent Gate |
+| `tests/test_core.py` | Unit-Tests .env-Loader, Deepgram-Parameter-Builder, MicWatchdog |
+| `tests/smoke.sh` | lokaler Smoke-Test (Syntax, Tests, Wake-Simulation per TTS) |
 | `.github/workflows/ci.yml` | CI-Job `tests`: py_compile, bash -n, unittest, Swift-Build, pip-audit |
 | `docs/` | Doku, Empfehlungen, Handoff |
 
@@ -77,5 +80,5 @@ pip-audit --disable-pip --no-deps -r requirements-oww.txt
 - Änderungen nur auf Branch + PR; Doku (README/docs) mitpflegen; CI muss grün sein.
 - Keine Secrets/Logs/`.venv*`/`models`/Binaries committen (`.gitignore`).
 - Neue ENV-Variable → in `.env.example` + Doku-Tabelle + im Code dokumentieren.
-- getestet: `python3 -m unittest tests/test_wakegate.py -v` (7 Tests); Smoke: `./stop.sh && ./start.sh`
+- getestet: `python3 -m unittest discover -s tests -v` (26 Tests); `./tests/smoke.sh`; Live-Smoke: `./stop.sh && ./start.sh`
   + Logs prüfen; siehe `docs/DOKUMENTATION.md` §11.

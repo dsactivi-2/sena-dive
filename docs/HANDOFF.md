@@ -43,7 +43,7 @@ Das Projekt läuft: lokale Voice-Steuerung für macOS — **Wake-Word „Alexa" 
 | [#5](https://github.com/dsactivi-2/sena-dive/issues/5) | Secrets rotieren (TypeSafe/Cloudflare — im Chat sichtbar) | **deine Aufgabe** |
 | [#6](https://github.com/dsactivi-2/sena-dive/issues/6) | Alert-Banner im Ernstfall prüfen (sichtbar/lesbar?) | mittel |
 | [#7](https://github.com/dsactivi-2/sena-dive/issues/7) | Bootstrap `install.sh` (venvs, Modelle, brew, setup-jev, .env, cua-config) | hoch |
-| [#8](https://github.com/dsactivi-2/sena-dive/issues/8) | Mehr Unit-Tests: mic-Watchdog, Deepgram-Parameter, .env-Loader + E2E-Smoke | hoch |
+| [#8](https://github.com/dsactivi-2/sena-dive/issues/8) | ✅ 26 Unit-Tests + Smoke-Skript (`tests/smoke.sh`) | erledigt |
 | [#9](https://github.com/dsactivi-2/sena-dive/issues/9) | ✅ Aufräumen: Vosk-Modell entfernt, `widget/build.sh`-Echo gefixt | erledigt |
 | [#10](https://github.com/dsactivi-2/sena-dive/issues/10) | Log-Rotation (`logs/*.log`, `pi-events.jsonl`) | mittel |
 | [#11](https://github.com/dsactivi-2/sena-dive/issues/11) | Versionen pi/pi-cua/cua-driver in Doku + Update-Prozedur | klein |

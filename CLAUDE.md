@@ -16,5 +16,5 @@ diese Datei verweist nur darauf.
 
 **Vor jeder Änderung:** `git status` prüfen, Branch von `main` anlegen (main ist per Ruleset
 geschützt: PR + linear history + required check `tests` → Squash-Merge), Tests laufen lassen
-(`python3 -m unittest tests/test_wakegate.py -v`, `bash -n`, `./widget/build.sh`) und niemals
+(`python3 -m unittest discover -s tests -v`, `./tests/smoke.sh`, `bash -n`, `./widget/build.sh`) und niemals
 Secrets aus `.env` ausgeben oder committen.

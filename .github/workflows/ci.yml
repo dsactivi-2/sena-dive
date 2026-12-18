@@ -20,12 +20,12 @@ jobs:
 
       - name: Shell syntax (bash -n)
         run: |
-          for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh; do
+          for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh tests/smoke.sh; do
             bash -n "$f" && echo "OK $f"
           done
 
-      - name: Unit tests (WakeGate)
-        run: python3 -m unittest tests/test_wakegate.py -v
+      - name: Unit tests (all)
+        run: python3 -m unittest discover -s tests -v
 
       - name: Swift build (3 panels)
         run: ./widget/build.sh
