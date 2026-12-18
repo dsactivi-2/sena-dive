@@ -40,8 +40,8 @@ Der Ausfall eben (Mikro-Index-Wechsel + hängender ffmpeg) hat gezeigt: Robusthe
    `.env`-Vorlage + cua-config setzen — reproduzierbarer Neuaufbau. — ⬜ offen
 5. **Abhängigkeiten pinnen** — ✅ erledigt (`requirements.txt`, `requirements-oww.txt` aus `pip freeze`,
    pip-audit in CI). Offen: Versionen `pi`/`pi-cua`/`cua-driver` in Doku festhalten.
-6. **Aufräumen** — teilweise: `stop.sh` sauber, Watchdog; offen: Vosk-Modell (91 MB, ungenutzt) entfernen,
-   `widget/build.sh`-echo korrigieren.
+6. **Aufräumen** — ✅ erledigt: `stop.sh` sauber, Watchdog; Vosk-Modell (91 MB, ungenutzt) entfernt,
+   `widget/build.sh`-Echo korrigiert (nennt alle 3 Panels).
 7. **Log-Rotation**: `logs/*.log` wachsen → Rotation/Compact. — ⬜ offen
 8. **Mikro-Watchdog-Reporting**: ✅ umgesetzt (`log_error` → `errors.log` + `alert.json` → Banner).
 

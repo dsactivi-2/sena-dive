@@ -17,7 +17,7 @@ Ein schwebendes Fenster aktualisiert im Sekundentakt.
 ## Bauen & Starten
 
 ```bash
-./build.sh          # kompiliert main.swift -> pi-voice-panel
+./build.sh          # kompiliert alle 3 Panels (pi-voice-panel, pi-answer-panel, pi-alert-panel)
 ./run.sh            # startet das Panel für PI_SESSION_FILE
 ./run.sh /pfad/zur/session.jsonl
 ```

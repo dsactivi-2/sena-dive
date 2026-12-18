@@ -225,7 +225,6 @@ Build: `widget/build.sh` (baut alle 3; Binaries in `.gitignore`). Listener start
 ├── widget/                 AppKit-Panels (main/answer/alert + build.sh/run.sh)
 ├── .venv/                  Python 3.15: soniox, websockets
 ├── .venv-oww/              Python 3.12: openwakeword, onnxruntime, numpy
-├── models/vosk-model-small-de-0.15/  (91 MB, ungenutzt, ignoriert)
 ├── logs/                   listen.log, errors.log, wake_oww.err, daemon.out, pi-events.jsonl (ignoriert)
 ├── runtime/                wake.ts, alert.json, … (ignoriert)
 ├── workspace/ , listen.pid, __pycache__
@@ -344,8 +343,7 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
 - `PI_STT_ACTIVE=wake`: nur Deepgram; Transkript-Weckwörter funktionieren nur mit `always`.
 - openWakeWord: nur vortrainierte Modelle (engl.); `alexa` = aktiv; eigenes Wort aufwändig/Porcupine.
 - Gate-Fenster ist rein zeitbasiert (120 s); Pause >120 s → Weckwort nötig.
-- STT-Cloud-Abhängigkeit (Deepgram); kein automatischer lokaler Fallback eingebaut (Vosk-Modell liegt
-  ungenutzt herum; whisper.cpp vorhanden, kein Modell).
+- STT-Cloud-Abhängigkeit (Deepgram); kein automatischer lokaler Fallback eingebaut (whisper.cpp vorhanden, kein Modell; Vosk-Modell entfernt).
 - Automatisierte Tests: WakeGate-Unit-Tests + GitHub-Actions-CI (py_compile, `bash -n`, Swift-Build, pip-audit).
   End-to-End (Mikro→Deepgram→pi→cua) nur manuell/Smoke-Tests — kein automatisierter E2E-Test.
 - JEV-Patch liegt in node_modules → wird von `pi update` überschrieben (setup-jev.sh erneut ausführen).
