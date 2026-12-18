@@ -749,7 +749,8 @@ def run_deepgram(args, state: dict, lock: threading.Lock, flush, stop_timer: thr
         raise SystemExit("DEEPGRAM_API_KEY fehlt (in ~/pi-listen/.env setzen)")
     model = os.environ.get("DEEPGRAM_MODEL", "nova-3-general").strip()
     lang = "multi" if args.lang == "auto" else args.lang
-    params, warnings = build_deepgram_params(lang, getattr(args, "gate", None))
+    gate = getattr(args, "gate", None)
+    params, warnings = build_deepgram_params(lang, gate)
     for w in warnings:
         log(w)
     url = "wss://api.deepgram.com/v1/listen?" + urlencode(params)
