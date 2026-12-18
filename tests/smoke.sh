@@ -7,7 +7,7 @@ fail=0
 
 echo "== Syntax =="
 python3 -m py_compile pi_listen.py wake_oww.py || fail=1
-for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh tests/smoke.sh; do
+for f in start.sh stop.sh setup-jev.sh pi-profile.sh widget/build.sh widget/run.sh tests/smoke.sh; do
   bash -n "$f" || fail=1
 done
 

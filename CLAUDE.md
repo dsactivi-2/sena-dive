@@ -12,7 +12,8 @@ diese Datei verweist nur darauf.
 - Analyse & Roadmap: `docs/EMPFEHLUNGEN.md`
 - Übergabe/Stand: `docs/HANDOFF.md`
 - Offene Issues: `gh issue list -R dsactivi-2/sena-dive`
-- Skill: `.claude/skills/pi-listen/SKILL.md`
+- Skill: `.claude/skills/pi-listen/SKILL.md` (Symlink auf `.pi/skills/pi-listen/SKILL.md`)
+- Pi-Projektprofil: `.pi/` — Start im Repo mit `pi` oder `./pi-profile.sh`
 
 **Vor jeder Änderung:** `git status` prüfen, Branch von `main` anlegen (main ist per Ruleset
 geschützt: PR + linear history + required check `tests` → Squash-Merge), Tests laufen lassen

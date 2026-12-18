@@ -181,5 +181,6 @@ GitHub Actions (`.github/workflows/ci.yml`, Job `tests`): py_compile, `bash -n`,
 - **`AGENTS.md`** — Regeln, Befehle, Architektur-Kurz (immer zuerst lesen)
 - **`CLAUDE.md`** — Einstieg für Claude-Code (verweist auf AGENTS.md)
 - **`docs/HANDOFF.md`** — aktueller Stand, offene Issues, Übergabe
-- **`.claude/skills/pi-listen/SKILL.md`** — Skill: Projekt übernehmen/betreiben
+- **`.pi/skills/pi-listen/SKILL.md`** — Skill: Projekt übernehmen/betreiben (`.claude/skills/pi-listen` verweist darauf)
+- **`.pi/`** — Pi-Projektprofil: Skill, `APPEND_SYSTEM.md`, `settings.json` (projektgebundene Pakete/Skills/MCPs); Start: `cd ~/pi-listen && pi` oder `./pi-profile.sh`
 - **Doku:** `docs/DOKUMENTATION.md` · **Roadmap:** `docs/EMPFEHLUNGEN.md`

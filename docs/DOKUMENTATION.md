@@ -211,7 +211,9 @@ Build: `widget/build.sh` (baut alle 3; Binaries in `.gitignore`). Listener start
 ├── README.md               Kurz-Nutzung (ausführlich: docs/DOKUMENTATION.md)
 ├── AGENTS.md               Instruktionen für programmierende Agenten (best-practice, kurz)
 ├── CLAUDE.md               Einstieg für Claude-Code (verweist auf AGENTS.md)
-├── .claude/skills/pi-listen/SKILL.md  Agent-Skill für dieses Projekt
+├── .pi/                    Pi-Projektprofil (settings.json, APPEND_SYSTEM.md, skills/pi-listen/SKILL.md)
+├── .claude/skills/pi-listen -> ../../.pi/skills/pi-listen  (Symlink für Claude-Code)
+├── pi-profile.sh           startet `pi` im Repo mit dem Projektprofil (.pi/)
 ├── docs/HANDOFF.md         Übergabe: Stand, offene Issues, Reihenfolge
 ├── voice-AGENTS.md         Kopie von /Users/Shared/pi-voice/AGENTS.md
 ├── docs/DOKUMENTATION.md   dieses Dokument
@@ -370,3 +372,27 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
   py_compile, `bash -n`, alle Unit-Tests (`discover`), Swift-Build + **pip-audit** (`--disable-pip --no-deps`
   auf `requirements.txt` / `requirements-oww.txt`, gepinnte `pip freeze`-Listen — ohne pip-Installation).
 - Siehe auch `docs/EMPFEHLUNGEN.md` (Stufe 2: Test-Automatisierung).
+
+
+## 12. Pi-Projektprofil (`.pi/`)
+
+Jedes Repo kann sein eigenes Pi-Profil mitliefern — `pi` lädt `.pi/` automatisch, sobald es in diesem
+Verzeichnis gestartet wird (Projekt-Trust einmalig; `~/.pi/agent/trust.json`). Dadurch gilt alles hier
+nur für dieses Projekt und wird mit dem Repo committet:
+
+| Pfad | Zweck |
+|---|---|
+| `.pi/skills/pi-listen/SKILL.md` | Projekt-Skill (wird von Pi automatisch als Skill `pi-listen` geladen) |
+| `.pi/APPEND_SYSTEM.md` | pi-spezifischer System-Prompt-Zusatz für dieses Projekt |
+| `.pi/settings.json` | Projekt-Packages (`pi install -l <source>` schreibt hierher) |
+| `.pi/mcp.json` | Projekt-MCP-Server (`pi mcp add -l …`, wird bei Bedarf angelegt) |
+| `.pi/extensions/` | eigene Projekt-Extensions (optional) |
+| `.pi/prompts/` | eigene Slash-Prompt-Templates (optional) |
+
+- **Start:** `cd ~/pi-listen && ./pi-profile.sh` (oder einfach `pi` im Repo). `--agent-dir` ist nicht nötig;
+  Auth/Sessions/globales Modell bleiben in `~/.pi/agent` (Secrets nie ins Repo).
+- **Installieren:** `pi install -l npm:<pkg>` (Projekt-Package), `pi mcp add -l <name> -- <cmd>` (Projekt-MCP).
+  Paket-Cache `.pi/npm/` ist gitignored; die Deklaration in `.pi/settings.json` wird committet.
+  Eigene Skills/Extensions direkt unter `.pi/skills/` bzw. `.pi/extensions/` ablegen → vollständig im Git.
+- **Claude-Code:** `.claude/skills/pi-listen` ist ein Symlink auf `.pi/skills/pi-listen` (eine Quelle).
+- **Sessions:** bleiben in `~/.pi/agent/sessions` (nicht im Repo).
