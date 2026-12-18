@@ -213,6 +213,10 @@ Build: `widget/build.sh` (baut alle 3; Binaries in `.gitignore`). Listener start
 ├── voice-AGENTS.md         Kopie von /Users/Shared/pi-voice/AGENTS.md
 ├── docs/DOKUMENTATION.md   dieses Dokument
 ├── docs/EMPFEHLUNGEN.md    Analyse & 5-Stufen-Roadmap
+├── requirements.txt        gepinnte Pakete .venv (pip freeze)
+├── requirements-oww.txt    gepinnte Pakete .venv-oww (pip freeze)
+├── tests/test_wakegate.py  Unit-Tests Intent Gate
+├── .github/workflows/ci.yml  CI (Tests + pip-audit)
 ├── .env                    LOKAL (ignoriert) – Keys & Einstellungen
 ├── .env.example            Vorlage (ohne Secrets)
 ├── widget/                 AppKit-Panels (main/answer/alert + build.sh/run.sh)
@@ -354,4 +358,7 @@ Das Antwort-Panel zeigt die letzte Antwort ~20 s; Verlauf im `pi-voice-panel`.
   `Deepgram verbunden … Wake aktiv`.
 - STT-Datei-Test: Deepgram-Transkript → pi-RPC-Prompt → Antwort (Log).
 - Fehlerpfad: `log_error(...)` → `errors.log` + `runtime/alert.json` (Banner) getestet.
+- **GitHub Actions CI** (`.github/workflows/ci.yml`, Job `tests`, `runs-on: macos-latest`):
+  py_compile, `bash -n`, WakeGate-Unit-Tests, Swift-Build + **pip-audit** (`--disable-pip --no-deps`
+  auf `requirements.txt` / `requirements-oww.txt`, gepinnte `pip freeze`-Listen — ohne pip-Installation).
 - Siehe auch `docs/EMPFEHLUNGEN.md` (Stufe 2: Test-Automatisierung).
