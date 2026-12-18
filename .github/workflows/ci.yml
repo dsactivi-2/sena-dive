@@ -29,3 +29,10 @@ jobs:
 
       - name: Swift build (3 panels)
         run: ./widget/build.sh
+
+      - name: pip-audit (dependencies)
+        run: |
+          python3 -m venv .audit-venv
+          .audit-venv/bin/pip install --quiet pip-audit
+          .audit-venv/bin/pip-audit -r requirements.txt
+          .audit-venv/bin/pip-audit -r requirements-oww.txt
