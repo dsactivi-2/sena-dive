@@ -209,7 +209,10 @@ Build: `widget/build.sh` (baut alle 3; Binaries in `.gitignore`). Listener start
 ├── start.sh / stop.sh      Daemon-Steuerung
 ├── setup-jev.sh            JEV (TypeSafe) patchen + cua.json
 ├── README.md               Kurz-Nutzung (ausführlich: docs/DOKUMENTATION.md)
-├── AGENTS.md               Instruktionen für programmierende Agenten (dieses Repo)
+├── AGENTS.md               Instruktionen für programmierende Agenten (best-practice, kurz)
+├── CLAUDE.md               Einstieg für Claude-Code (verweist auf AGENTS.md)
+├── .claude/skills/pi-listen/SKILL.md  Agent-Skill für dieses Projekt
+├── docs/HANDOFF.md         Übergabe: Stand, offene Issues, Reihenfolge
 ├── voice-AGENTS.md         Kopie von /Users/Shared/pi-voice/AGENTS.md
 ├── docs/DOKUMENTATION.md   dieses Dokument
 ├── docs/EMPFEHLUNGEN.md    Analyse & 5-Stufen-Roadmap

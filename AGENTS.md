@@ -1,93 +1,81 @@
 # AGENTS.md — pi-listen
 
-## Was das ist
+**Projekt:** lokale Voice-Steuerung für macOS — Mikro → Wake-Word (openWakeWord, lokal) →
+Intent Gate → Deepgram-STT (Default) bzw. Soniox → `pi --mode rpc` (eigene Voice-Instanz) →
+cua-driver (Maus/Tastatur/Bildschirm) oder `bash` (API). Kein Hermes, kein TTS.
 
-Live-Voice-Bridge für pi: **Mikrofon → Soniox Realtime STT (`stt-rt-v6`, de) →
-finaler Satz (`<end>`-Token) → `pi --mode rpc` → pi handelt** mit seinen Tools
-(cua-driver/desktop_*, bash, Dateien). Kein Hermes, kein TTS.
+- **Vollständige Doku:** [`docs/DOKUMENTATION.md`](docs/DOKUMENTATION.md)
+- **Analyse & Roadmap:** [`docs/EMPFEHLUNGEN.md`](docs/EMPFEHLUNGEN.md)
+- **Übergabe/Stand:** [`docs/HANDOFF.md`](docs/HANDOFF.md)
+- **Skill für Agenten:** [`.claude/skills/pi-listen/SKILL.md`](.claude/skills/pi-listen/SKILL.md)
+- **Offene Aufgaben:** GitHub Issues — `gh issue list -R dsactivi-2/sena-dive`
 
-## Aufbau
-
-| Datei | Zweck |
-|---|---|
-| `pi_listen.py` | Bridge: ffmpeg-Mikro → Soniox-WS → Prompt an pi-RPC; startet optional das Widget |
-| `start.sh` / `stop.sh` | Daemon-Start/Stopp (PID in `listen.pid`; stoppt auch Kinder + Widget) |
-| `.env` | Konfiguration: `PI_VOICE_WIDGET=true\|false` |
-| `widget/` | `pi-voice-widget`: AppKit-Schwebepanel (immer vorn), liest die RPC-pi-Session (JSONL) → zeigt DU (blau) / PI (grün) live |
-| `logs/` | `listen.log` (Transkript + pi-Aktionen), `daemon.out`, `pi-events.jsonl` — nicht in git |
-| `.venv/` | Python-Umgebung mit `soniox`-SDK — nicht in git |
-| `/Users/Shared/pi-voice/AGENTS.md` | Kontext der Voice-pi-Session (cwd von pi RPC): Deutsch, direkt handeln, destruktive Aktionen vorher fragen |
-
-## Betrieb
+## Befehle (verifiziert)
 
 ```bash
-./start.sh                     # startet Listener (Mikro auto = System-Default)
-./stop.sh                      # stoppt Listener, ffmpeg, pi-RPC, Widget
-tail -f logs/listen.log        # Live-Log: STT [end]: … / pi sagt: …
-.venv/bin/python pi_listen.py --audio-file /tmp/vt.pcm   # Test ohne Mikro (PCM s16le 16k mono)
-.venv/bin/python pi_listen.py --device 2                 # Mikro-Index erzwingen
+./start.sh                 # Listener + Wecker + Voice-pi + Panels starten
+./stop.sh                  # alles stoppen (inkl. Reste: wake_oww, ffmpeg, Panels)
+tail -f logs/listen.log    # Live: STT [end]: … / Gate … / pi: tool … / pi sagt: …
+tail -f logs/errors.log    # nur Fehler (auch runtime/alert.json → rotes Banner)
+
+python3 -m unittest tests/test_wakegate.py -v
+python3 -m py_compile pi_listen.py wake_oww.py
+for f in start.sh stop.sh setup-jev.sh widget/build.sh widget/run.sh; do bash -n "$f"; done
+./widget/build.sh          # 3 Swift-Panels (pi-voice-panel, pi-answer-panel, pi-alert-panel)
+pip-audit --disable-pip --no-deps -r requirements.txt
+pip-audit --disable-pip --no-deps -r requirements-oww.txt
+
+# Tests ohne Mikro:
+.venv/bin/python pi_listen.py --engine deepgram --audio-file X.pcm --no-pi   # PCM s16le 16k mono
+.venv-oww/bin/python wake_oww.py --model alexa --audio-file alexa.pcm        # Wake-Simulation
 ```
 
-## Wichtige Details
+## Regeln (harte Fakten)
 
-- **Mikrofon:** Default = System-Standardeingabe (Name aus `system_profiler SPAudioDataType`
-  → ffmpeg-AVFoundation-Index). Nie blind Index 0 — Geräte-Reihenfolge ändert sich
-  (AirPods/Teams Audio)!
-- **Auto-Follow:** solange `--device` nicht gesetzt ist, prüft ein Watcher jede Sekunde den
-  System-Default-Input; bei Wechsel (z. B. AirPods ↔ MacBook-Mikrofon) oder Geräteverlust wird
-  der ffmpeg-Capture automatisch neu gestartet. Test: `SwitchAudioSource -s "<Name>" -t input`.
-- **Soniox:** Key aus `~/.config/soniox/env` (`SONIOX_API_KEY`), `RealtimeSTTConfig(model="stt-rt-v6",
-  audio_format="pcm_s16le", sample_rate=16000, num_channels=1, language_hints=["de"],
-  enable_endpoint_detection=True)`. `<end>`-Token → flush; Fallback nach 1.5 s Stille.
-- **pi-RPC:** `pi --mode rpc` (cwd `/Users/Shared/pi-voice`). Prompt = `{"type":"prompt","message":…}`;
-  läuft pi schon → `streamingBehavior: "steer"`. `agent_settled` = fertig. Session-Datei via `get_state` → `sessionFile`.
-- **Widget:** wird bei `PI_VOICE_WIDGET=true` automatisch mit der `sessionFile` des RPC-pi gestartet;
-  bei `false` wird ein laufendes Panel beendet (pkill `pi-voice-panel`).
-  Session-Dateien: `~/.pi/agent/sessions/--Users-Shared-pi-voice--/*.jsonl`.
+- **`main` ist geschützt** (GitHub-Ruleset `main protection`): kein direkter Push, kein Force-Push,
+  kein Löschen, `required_linear_history`, Thread-Resolution, required check **`tests`**.
+  → Immer **Branch + PR** (`gh pr create`), CI grün abwarten, **Squash-Merge** (`gh pr merge N --squash --delete-branch`).
+- **Secrets:** `~/pi-listen/.env` ist gitignored und enthält Deepgram-/Soniox-/TypeSafe-Keys.
+  Nichts daraus in Doku, Logs, Commits oder Issues. Vorlage: `.env.example`.
+- **Engine exklusiv:** `PI_STT_ENGINE=deepgram` (Default, `nova-3-general`, DE) oder `soniox` (`stt-rt-v6`).
+  `PI_STT_ACTIVE=wake` (Standard): Deepgram verbindet erst bei Wake; `always`: dauerhaft.
+  `wake` ist nur mit Deepgram implementiert.
+- **Mikro:** nie blind Index 0 annehmen (AirPods/Teams Audio verschieben die Indizes). Der Listener
+  folgt dem System-Default per `default_input_name()`; bei Wechsel oder >6 s ohne Daten → Watchdog
+  killt ffmpeg (SIGKILL) + startet neu (bei keinem Audio: `log_error` → Banner).
+- **Nicht `pkill -f "<eigener Name>"`** aus Shell-Kommandos nutzen (killt die eigene zsh-Zeile);
+  `stop.sh` nutzt `pkill -x`/gezielte Muster und killt auch ffmpeg/wake_oww/Panels.
+- **`.env` ist autoritativ:** `load_dotenv` überschreibt geerbte ENV-Variablen (z. B. `PI_GATE_MODE`).
+  Tests mit ENV-Override brauchen angepasste `.env` oder direktes Patch-/Unit-Test-Setup.
+- **Voice-pi:** startet mit `pi --mode rpc --no-skills --no-mcp --tools desktop_observe,desktop_act,desktop_driver,bash,read`
+  (ENV `PI_VOICE_TOOLS`), cwd `/Users/Shared/pi-voice`, Instruktion `/Users/Shared/pi-voice/AGENTS.md`
+  (Kopie: `voice-AGENTS.md`). JEV default ON via `/desktop jev on`; Credential TypeSafe direct
+  (`TYPESAFE_API_KEY` + `~/.pi/agent/cua.json` + `setup-jev.sh`-Patch in cua-core).
+  Nach `pi update`: `./setup-jev.sh` erneut ausführen.
+- **Deepgram:** `diarize` und `diarize_model` NIE kombinieren (HTTP 400); `DEEPGRAM_KEYWORDS` nicht bei
+  Nova 3 (→ `DEEPGRAM_KEYTERMS`); `DEEPGRAM_REDACT`/`DEEPGRAM_DICTATION` nicht für `de`.
+- **Tests/Panels:** Swift ohne Xcode-Projekt (`widget/build.sh` → `swiftc -O`). Einheitliche Logzeilen
+  `HH:MM:SS …`; Deutsch in Kommentaren/Logs.
 
-## STT-Engines / .env
+## Aufbau (Kurz)
 
-- `.env` (lokal, nicht in git; Vorlage `.env.example`): `PI_STT_ENGINE=soniox|deepgram` — **exklusiv**, es läuft immer nur eine Engine.
-- **Soniox:** `stt-rt-v6`, Endpoint Detection → `<end>`-Token. Key aus `SONIOX_API_KEY` oder `~/.config/soniox/env`.
-- **Deepgram:** `wss://api.deepgram.com/v1/listen` (WebSocket), `nova-3-general`, `language=de`, `linear16/16000/1`. Endpoint via `speech_final` bzw. `UtteranceEnd`. Schalter: `DEEPGRAM_SMART_FORMAT`, `DEEPGRAM_PUNCTUATE`, `DEEPGRAM_DIARIZE`, `DEEPGRAM_NUMERALS`, `DEEPGRAM_ENDPOINTING`, `DEEPGRAM_UTTERANCE_END_MS`, `DEEPGRAM_KEYWORDS`. Key `DEEPGRAM_API_KEY`.
-- **Decision-Modelle:** `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_KEY`, `CUA_JEV_CLASSIFIER=workers-ai`, optional `AI_GATEWAY_API_KEY` in `.env` → werden an das pi-RPC-Kind vererbt (cua-driver JEV).
-
-## Deepgram-Feature-Matrix
-
-Alle Deepgram-Parameter kommen aus `DEEPGRAM_*`-ENV (siehe README-Tabelle). Wichtig:
-`diarize_model` **nicht** mit `diarize` kombinieren (HTTP 400) — Code sendet entweder `diarize_model` (wenn `DEEPGRAM_DIARIZE_MODEL` gesetzt, Default `latest`) oder `diarize=true`; `DEEPGRAM_DIARIZE=false` schaltet beides aus. `DEEPGRAM_KEYWORDS` nicht bei Nova 3 (→ `DEEPGRAM_KEYTERMS`); `DEEPGRAM_REDACT` / `DEEPGRAM_DICTATION` nicht für `de` (werden übersprungen + geloggt).
-
-## Sprache
-
-- `PI_LANG` in `.env` (default `de`); `auto` → Soniox ohne `language_hints` + `enable_language_identification`, Deepgram `language=multi`. CLI `--lang` überschreibt.
-- Deutsch (`de`) ist die genauere Wahl — Auto-Detect nur für gemischte/andere Sprachen.
-
-## JEV
-
-- Default ON: `pi_listen` schickt beim Start `/desktop jev on` an die pi-RPC-Session (Extension-Command → disposition handled).
-- Credential: TypeSafe direkt (`TYPESAFE_API_KEY` in `.env`) über `~/.pi/agent/cua.json` (`jevApiKey` = `!printf %s "$TYPESAFE_API_KEY"`). `AI_GATEWAY_API_KEY` und `CUA_JEV_CLASSIFIER=workers-ai` sind bewusst leer (401/402).
-- `setup-jev.sh` patcht cua-core `jev.js` (URL `api.typesafe.ai/v1/systemone`, Modell `jev-latest`) — nach pi-Updates erneut ausführen.
-
-## Lokaler Wecker (openWakeWord)
-
-- `wake_oww.py` (eigene `.venv-oww`, py3.12) liest `mi_chunks` via `pi_listen.mic_chunks`, ONNX-Modell `hey_jarvis` (Modelle: alexa|hey_mycroft|hey_jarvis|hey_rhasspy), threshold 0.5.
-- Trigger: schreibt `runtime/wake.ts`; `WakeGate._consume_external_wake()` öffnet das Fenster (120 s) beim nächsten `decide()`.
-- `PI_WAKE_WORD` enthält auch `hey jarvis`-Varianten → Deepgram-Transkript kann dasselbe Weckwort erkennen und entfernen; Deepgram bekommt die Varianten als `keyterm`.
-- Kein „Pi"-Modell vortrainiert; Custom = Training bzw. Picovoice AccessKey nötig.
-- Stop: `stop.sh` killt Listener-Kinder (wake_oww ist direktes Kind; beendet seinen ffmpeg per SIGTERM-Handler).
-
-## STT-Aktivmodus
-
-- `PI_STT_ACTIVE=always|wake` (default always). `wake`: `run_deepgram._run_wake()` wartet auf `gate.is_open()` (pollt; `WakeGate.is_open()` konsumiert auch `runtime/wake.ts`), verbindet dann Deepgram-WS, schickt ~2s Ringpuffer (`hist`, maxlen 32) + Live-Chunks und schließt bei Fenster-Ende (`close`/CloseStream). Nur Deepgram; Soniox warnt.
-- Weckwort-Modelle openWakeWord: alexa, hey_mycroft, hey_jarvis, hey_rhasspy. Eigene: `PI_WAKE_WORD` erweitern (Transkript), Porcupine mit Picovoice AccessKey (`train_wake_word_from_phrase`, de möglich), oder openWakeWord-Training.
+| Pfad | Zweck |
+|---|---|
+| `pi_listen.py` | Bridge: .env, Mikro-Auto-Follow, WakeGate, Deepgram/Soniox, PiRPC, Fehlerlog/Alert |
+| `wake_oww.py` | lokaler openWakeWord-Wecker (`.venv-oww`, Modell `alexa`, schreibt `runtime/wake.ts`) |
+| `widget/` | AppKit-Panels (`main.swift` Verlauf, `answer_panel.swift`, `alert_panel.swift`) + build.sh |
+| `start.sh` / `stop.sh` | Daemon-Steuerung |
+| `setup-jev.sh` | JEV-Patch (cua-core → TypeSafe) + `~/.pi/agent/cua.json` |
+| `.env.example` | Vorlage aller ENV-Variablen (Doku-Tabelle in `docs/DOKUMENTATION.md` §5) |
+| `requirements*.txt` | pip-freeze-Listen (.venv / .venv-oww) für pip-audit |
+| `tests/test_wakegate.py` | Unit-Tests Intent Gate |
+| `.github/workflows/ci.yml` | CI-Job `tests`: py_compile, bash -n, unittest, Swift-Build, pip-audit |
+| `docs/` | Doku, Empfehlungen, Handoff |
 
 ## Konventionen
 
-- Deutsch in Kommentaren/Logs, Logzeilen `HH:MM:SS …`.
-- Keine Secrets ins Git (`.venv`, `logs`, `listen.pid`, Binaries sind ignoriert).
-- Tests: `--audio-file` (z. B. via macOS `say` + ffmpeg erzeugt) und Live wie in `README.md` beschrieben.
-- Unit-Tests: `python3 -m unittest tests/test_wakegate.py -v`; CI: `.github/workflows/ci.yml` (Job `tests`,
-  py_compile, bash -n, unittest, widget/build.sh, pip-audit `--disable-pip --no-deps` auf requirements*.txt).
-- `main` ist per Ruleset geschützt (PR, linear history, Thread-Resolution, required check `tests`) →
-  Änderungen immer über Branch + PR (squash), nie direkt auf main.
-- Widget-Änderungen: `widget/build.sh` (swiftc, kein Xcode-Projekt), danach `./start.sh`.
+- Änderungen nur auf Branch + PR; Doku (README/docs) mitpflegen; CI muss grün sein.
+- Keine Secrets/Logs/`.venv*`/`models`/Binaries committen (`.gitignore`).
+- Neue ENV-Variable → in `.env.example` + Doku-Tabelle + im Code dokumentieren.
+- getestet: `python3 -m unittest tests/test_wakegate.py -v` (7 Tests); Smoke: `./stop.sh && ./start.sh`
+  + Logs prüfen; siehe `docs/DOKUMENTATION.md` §11.

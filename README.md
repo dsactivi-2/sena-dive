@@ -173,3 +173,12 @@ pip-audit --disable-pip --no-deps -r requirements-oww.txt
 ```
 GitHub Actions (`.github/workflows/ci.yml`, Job `tests`): py_compile, `bash -n`, Unit-Tests, Swift-Build, pip-audit.
 `main` ist geschützt (PR + linear history + required check `tests`) — nur Squash-Merge.
+
+
+## Für Agenten
+
+- **`AGENTS.md`** — Regeln, Befehle, Architektur-Kurz (immer zuerst lesen)
+- **`CLAUDE.md`** — Einstieg für Claude-Code (verweist auf AGENTS.md)
+- **`docs/HANDOFF.md`** — aktueller Stand, offene Issues, Übergabe
+- **`.claude/skills/pi-listen/SKILL.md`** — Skill: Projekt übernehmen/betreiben
+- **Doku:** `docs/DOKUMENTATION.md` · **Roadmap:** `docs/EMPFEHLUNGEN.md`
